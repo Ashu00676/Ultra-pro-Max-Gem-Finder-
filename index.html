@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>GEMFINDER PRO • LIVE ALERTS</title>
+<!-- Tailwind + Fonts + Icons -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    font-family: 'Inter', 'JetBrains Mono', monospace;
+    background: radial-gradient(circle at 10% 20%, #0a0f1f, #020409);
+    min-height: 100vh;
+    color: #e2e8f0;
+}
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjYiIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikgb3BhY2l0eT0iMC4wMyIvPjwvc3ZnPg==');
+    background-repeat: repeat;
+    pointer-events: none;
+    opacity: 0.3;
+    z-index: 999;
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+.alpha-card {
+    background: rgba(12, 20, 32, 0.75);
+    backdrop-filter: blur(10px);
+    border-radius: 28px;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    transition: transform 0.2s ease, border 0.2s;
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,0.6);
+}
+.alpha-card:active { transform: scale(0.99); }
+.multiplier-badge {
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 40px;
+    color: #000;
+    box-shadow: 0 0 8px rgba(16,185,129,0.5);
+}
+.pulse-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #10b981;
+    animation: pulse-dot 1.5s infinite;
+}
+@keyframes pulse-dot {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    100% { transform: scale(1.3); opacity: 0; }
+}
+.gradient-text {
+    background: linear-gradient(120deg, #ffffff, #10b981, #3b82f6);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+.filter-btn {
+    background: rgba(255,255,255,0.05);
+    border-radius: 40px;
+    padding: 4px 12px;
+    font-size: 9px;
+    font-weight: 600;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.filter-btn.active {
+    background: #10b981;
+    color: black;
+}
+.social-icon {
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    color: #9ca3af;
+}
+.social-icon:hover {
+    transform: translateY(-2px);
+    background: rgba(16,185,129,0.2);
+    color: #10b981;
+}
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #10b981;
+    color: black;
+    padding: 10px 18px;
+    border-radius: 40px;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.toast.error {
+    background: #ef4444;
+    color: white;
+}
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.alert-bell {
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.alert-bell:hover {
+    transform: scale(1.1);
+    color: #f59e0b;
+}
+.alert-bell.active {
+    color: #f59e0b;
+    text-shadow: 0 0 8px #f59e0b;
+}
+</style>
+</head>
+<body>
+
+<div class="relative z-10 flex flex-col min-h-screen max-w-full">
+    <!-- Header -->
+    <header class="sticky top-0 z-20 px-4 py-3 flex flex-wrap justify-between items-center border-b border-white/5 bg-black/50 backdrop-blur-xl">
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-400/40">
+                    <i class="fa-solid fa-gem text-emerald-400 text-xs"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-black tracking-tighter"><span class="gradient-text">GEMFINDER</span> <span class="text-white/60 text-[10px] font-mono">PRO</span></h1>
+                    <div class="flex items-center gap-1 mt-0.5">
+                        <span class="pulse-dot"></span>
+                        <span class="text-[7px] font-mono text-emerald-300/80">AUTO 3X+ ALERTS</span>
+                    </div>
+                </div>
+            </div>
+            <div class="relative">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-[10px]"></i>
+                <input type="text" id="ca-search" class="bg-black/50 border border-emerald-500/30 rounded-full py-2 px-8 text-xs font-mono w-56 focus:border-emerald-400 outline-none" placeholder="Search by CA or Symbol...">
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openAlertsModal()" class="text-[10px] bg-white/5 px-3 py-1.5 rounded-full hover:bg-emerald-500/20 relative">
+                <i class="fa-solid fa-bell"></i> Alerts <span id="alert-count-badge" class="ml-1 text-emerald-400 text-[8px]"></span>
+            </button>
+            <button onclick="fetchData()" id="refresh-btn" class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                <i id="refresh-icon" class="fa-solid fa-arrows-rotate text-emerald-400 text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <div class="px-4 py-2 flex flex-wrap gap-2 border-b border-white/5 bg-black/30 items-center">
+        <span class="text-[8px] text-zinc-500">FILTER:</span>
+        <button data-filter="all" class="filter-btn active">All</button>
+        <button data-filter="2x" class="filter-btn">2x+</button>
+        <button data-filter="3x" class="filter-btn">3x+ 🔔</button>
+        <button data-filter="5x" class="filter-btn">5x+</button>
+        <button data-filter="10x" class="filter-btn">10x+</button>
+        <select id="sort-select" class="bg-black/50 border border-white/10 rounded-full text-[9px] px-2 py-1 ml-auto">
+            <option value="multiplier">Sort: Multiplier ↓</option>
+            <option value="volume">Sort: Volume ↓</option>
+            <option value="mc">Sort: Market Cap ↓</option>
+        </select>
+    </div>
+
+    <!-- Token Grid -->
+    <main class="flex-1 overflow-y-auto p-3 pb-6">
+        <div id="token-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </main>
+</div>
+
+<!-- Alerts Modal -->
+<div id="alerts-modal" class="fixed inset-0 bg-black/80 backdrop-blur z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAlertsModal()">
+    <div class="bg-gray-900 rounded-2xl p-5 max-w-md w-full border border-emerald-500/30">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-base"><i class="fa-solid fa-bell text-emerald-400"></i> My Alerts</h3>
+            <button onclick="closeAlertsModal()" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="alerts-list" class="max-h-80 overflow-y-auto space-y-2 text-sm"></div>
+        <div class="text-[10px] text-zinc-500 mt-4 pt-3 border-t border-white/10">
+            <i class="fa-solid fa-info-circle"></i> Auto-alert: Any coin crossing 3x will notify you automatically!
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== DATA & STATE ==========
+    let allTokens = [];           // Full token list
+    let userAlerts = [];          // { ca, symbol, targetMultiplier, triggered }
+    let callTracker = JSON.parse(localStorage.getItem("callTracker") || "{}");
+    let notified3x = {};          // Track which tokens have already sent 3x notification
+    let currentFilter = "all";
+    let lastToastTime = {};
+
+    // Load alerts from storage
+    try {
+        let saved = localStorage.getItem("gf_user_alerts");
+        if (saved) userAlerts = JSON.parse(saved);
+    } catch(e) {}
+
+    // Save alerts
+    function saveAlerts() {
+        localStorage.setItem("gf_user_alerts", JSON.stringify(userAlerts));
+        updateAlertBadge();
+    }
+
+    function updateAlertBadge() {
+        let badge = document.getElementById('alert-count-badge');
+        if (badge) badge.innerText = userAlerts.length > 0 ? `(${userAlerts.length})` : '';
+    }
+
+    // Show toast notification
+    function showToast(message, isError = false) {
+        let toast = document.createElement('div');
+        toast.className = `toast ${isError ? 'error' : ''}`;
+        toast.innerText = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    // Request notification permission
+    if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+        Notification.requestPermission();
+    }
+
+    // Send browser notification
+    function sendBrowserNotification(title, body, tag) {
+        if (Notification.permission === "granted") {
+            new Notification(title, { body: body, icon: "https://i.imgur.com/7Z7Z7Z7.png", tag: tag });
+        } else if (Notification.permission !== "denied") {
+            Notification.requestPermission().then(perm => {
+                if (perm === "granted") new Notification(title, { body: body });
+            });
+        }
+        showToast(`🔔 ${title}: ${body}`);
+    }
+
+    // Check auto 3x alerts for ALL tokens
+    function checkAuto3xAlerts() {
+        allTokens.forEach(token => {
+            let multiplier = token.multiplier;
+            let symbol = token.baseToken.symbol;
+            let ca = token.baseToken.address;
+            let alertKey = `3x_${ca}`;
+            
+            // Auto alert for 3x+ (crossing threshold)
+            if (multiplier >= 3.0 && !notified3x[alertKey]) {
+                notified3x[alertKey] = true;
+                sendBrowserNotification(
+                    `🚀 ${symbol} HIT 3X!`, 
+                    `${symbol} is now at ${multiplier.toFixed(2)}x from entry! Market Cap: $${(token.marketCap/1000).toFixed(0)}K`,
+                    `3x_${ca}`
+                );
+                // Also add to user alerts automatically if not exists
+                if (!userAlerts.find(a => a.ca === ca && a.targetMultiplier === 3)) {
+                    userAlerts.push({ ca: ca, symbol: symbol, targetMultiplier: 3, triggered: false, autoAdded: true });
+                    saveAlerts();
+                }
+            }
+            // Reset notification if drops below 2.5x? No, keep notified to avoid spam
+        });
+    }
+
+    // Check user-set custom alerts (any target)
+    function checkCustomAlerts() {
+        userAlerts.forEach(alert => {
+            let token = allTokens.find(t => t.baseToken.address === alert.ca);
+            if (token && token.multiplier >= alert.targetMultiplier && !alert.triggered) {
+                alert.triggered = true;
+                saveAlerts();
+                sendBrowserNotification(
+                    `🎯 ALERT: ${alert.symbol}`, 
+                    `${alert.symbol} hit ${token.multiplier.toFixed(2)}x! Target was ${alert.targetMultiplier}x`,
+                    `alert_${alert.ca}_${alert.targetMultiplier}`
+                );
+                showToast(`✅ ${alert.symbol} reached ${alert.targetMultiplier}x!`);
+            }
+            // Reset triggered if drops below? Keep triggered to avoid spam
+        });
+    }
+
+    // Add custom alert for a coin
+    function addCustomAlert(ca, symbol, targetMultiplier) {
+        if (userAlerts.find(a => a.ca === ca && a.targetMultiplier === targetMultiplier)) {
+            showToast(`Alert for ${targetMultiplier}x already exists!`, true);
+            return;
+        }
+        userAlerts.push({
+            ca: ca,
+            symbol: symbol,
+            targetMultiplier: targetMultiplier,
+            triggered: false,
+            autoAdded: false,
+            createdAt: Date.now()
+        });
+        saveAlerts();
+        showToast(`🔔 Alert set: ${symbol} at ${targetMultiplier}x`);
+        
+        // Check if already above target
+        let token = allTokens.find(t => t.baseToken.address === ca);
+        if (token && token.multiplier >= targetMultiplier) {
+            showToast(`⚠️ ${symbol} is already above ${targetMultiplier}x!`, true);
+        }
+    }
+
+    // Remove alert
+    function removeAlert(index) {
+        userAlerts.splice(index, 1);
+        saveAlerts();
+        openAlertsModal(); // refresh modal
+        showToast("Alert removed");
+    }
+
+    // Fetch data from Dexscreener
+    async function fetchData() {
+        const icon = document.getElementById('refresh-icon');
+        icon?.classList.add('fa-spin');
+        const grid = document.getElementById('token-grid');
+        grid.innerHTML = `<div class="col-span-full flex justify-center items-center py-20 flex-col gap-3"><div class="w-10 h-10 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin"></div><span class="text-[10px] text-emerald-400/70">Scanning Solana...</span></div>`;
+        
+        try {
+            const profileRes = await fetch("https://api.dexscreener.com/token-profiles/latest/v1");
+            const profiles = await profileRes.json();
+            const addresses = profiles.slice(0, 65).map(p => p.tokenAddress).filter(Boolean);
+            const pairRes = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addresses.join(",")}`);
+            const data = await pairRes.json();
+            
+            let pairs = data.pairs?.filter(p => p.chainId === 'solana' && p.baseToken?.address) || [];
+            
+            let processed = pairs.map(pair => {
+                const addr = pair.baseToken.address;
+                let currentMc = pair.marketCap || pair.fdv || 1000;
+                if (currentMc <= 0) currentMc = 1000;
+                
+                if (!callTracker[addr]) {
+                    callTracker[addr] = { callMc: currentMc, firstSeen: Date.now() };
+                    localStorage.setItem("callTracker", JSON.stringify(callTracker));
+                }
+                const initialMc = callTracker[addr].callMc;
+                let multiplier = initialMc > 0 ? currentMc / initialMc : 1;
+                if (multiplier < 0.9) multiplier = 1;
+                if (!isFinite(multiplier)) multiplier = 1;
+                
+                const percentGain = (multiplier - 1) * 100;
+                return { ...pair, multiplier, initialMc, currentMc, percentGain };
+            });
+            
+            allTokens = processed.filter(p => p.multiplier >= 1.0);
+            allTokens.sort((a,b) => b.multiplier - a.multiplier);
+            
+            // Check all alerts (auto 3x + custom)
+            checkAuto3xAlerts();
+            checkCustomAlerts();
+            
+            applyFiltersAndRender();
+            
+        } catch(err) {
+            console.error(err);
+            grid.innerHTML = `<div class="col-span-full flex flex-col items-center gap-3 py-20"><i class="fa-solid fa-wifi text-3xl text-red-400/50"></i><span class="text-[10px] text-zinc-400">Network error • Retrying...</span><button onclick="fetchData()" class="mt-2 bg-white/10 px-4 py-1.5 rounded-full text-[9px]">⟳ Retry</button></div>`;
+        } finally {
+            icon?.classList.remove('fa-spin');
+        }
+    }
+
+    // Apply filters and sorting
+    function applyFiltersAndRender() {
+        let filtered = [...allTokens];
+        if (currentFilter === "2x") filtered = filtered.filter(t => t.multiplier >= 2);
+        else if (currentFilter === "3x") filtered = filtered.filter(t => t.multiplier >= 3);
+        else if (currentFilter === "5x") filtered = filtered.filter(t => t.multiplier >= 5);
+        else if (currentFilter === "10x") filtered = filtered.filter(t => t.multiplier >= 10);
+        
+        let sortBy = document.getElementById('sort-select')?.value || "multiplier";
+        if (sortBy === "multiplier") filtered.sort((a,b) => b.multiplier - a.multiplier);
+        else if (sortBy === "volume") filtered.sort((a,b) => (b.volume?.m5 || 0) - (a.volume?.m5 || 0));
+        else if (sortBy === "mc") filtered.sort((a,b) => (b.marketCap || 0) - (a.marketCap || 0));
+        
+        renderCards(filtered.slice(0, 28));
+    }
+
+    // Render each token card with individual Alert button
+    function renderCards(tokens) {
+        const grid = document.getElementById('token-grid');
+        if (!tokens.length) {
+            grid.innerHTML = `<div class="col-span-full text-center py-20 text-zinc-500">No tokens match filter</div>`;
+            return;
+        }
+        grid.innerHTML = "";
+        
+        tokens.forEach(token => {
+            const addr = token.baseToken.address;
+            const symbol = token.baseToken.symbol || "???";
+            const name = token.baseToken.name || symbol;
+            const currentMc = token.marketCap || token.fdv || 0;
+            const multiplier = token.multiplier;
+            const percentGain = token.percentGain;
+            const volumeM5 = token.volume?.m5 || 0;
+            const volumeFormatted = volumeM5 >= 1000 ? `$${(volumeM5/1000).toFixed(1)}K` : `$${volumeM5}`;
+            const mcFormatted = currentMc >= 1_000_000 ? `$${(currentMc/1_000_000).toFixed(2)}M` : `$${(currentMc/1000).toFixed(1)}K`;
+            const entryFormatted = token.initialMc >= 1_000_000 ? `$${(token.initialMc/1_000_000).toFixed(2)}M` : `$${(token.initialMc/1000).toFixed(1)}K`;
+            const price = token.priceUsd ? `$${parseFloat(token.priceUsd).toFixed(6)}` : 'N/A';
+            const imageUrl = token.info?.imageUrl || '';
+            const isHighVolume = volumeM5 > 10000;
+            const isMooning = multiplier >= 3;
+            
+            // Check if alert exists for this coin (any target)
+            const hasAlert = userAlerts.some(a => a.ca === addr);
+            
+            const card = document.createElement('div');
+            card.className = `alpha-card p-3.5 flex flex-col gap-2.5 transition-all ${isMooning ? 'border-yellow-500/40' : ''}`;
+            card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div class="flex gap-2.5 items-center">
+                        ${imageUrl ? `<img src="${imageUrl}" class="w-10 h-10 rounded-2xl bg-black/50 object-cover border border-white/15" onerror="this.src='https://placehold.co/64x64/1e293b/10b981?text=🚀'">` : `<div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-900/40 to-blue-900/40 flex items-center justify-center text-base font-black">${symbol.charAt(0)}</div>`}
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h3 class="text-white font-extrabold text-sm tracking-tight">${symbol}</h3>
+                                <span class="multiplier-badge text-[10px] py-0.5 px-2">${multiplier.toFixed(2)}x</span>
+                                ${isMooning ? '<span class="text-[8px] font-black text-yellow-400 animate-pulse">🚀 3X+</span>' : ''}
+                                ${isHighVolume ? '<span class="bg-orange-500/20 text-orange-400 text-[7px] px-1.5 rounded-full">HIGH VOL</span>' : ''}
+                            </div>
+                            <p class="text-[8px] text-zinc-400 font-mono truncate max-w-[130px]">${name.slice(0, 16)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[9px] font-mono text-emerald-400">${price}</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-black/40 rounded-xl p-1.5 border border-white/5">
+                        <div class="text-[7px] text-zinc-400 font-bold uppercase">Market Cap</div>
+                        <div class="text-xs font-black text-emerald-300">${mcFormatted}</div>
+                    </div>
+                    <div class="bg-black/40 rounded-xl p-1.5 border border-white/5">
+                        <div class="text-[7px] text-zinc-400 font-bold uppercase">5m Volume</div>
+                        <div class="text-xs font-black text-cyan-300">${volumeFormatted}</div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center text-[9px] font-mono bg-black/30 p-1.5 rounded-lg">
+                    <div><span class="text-zinc-500">Entry MC</span><br><span class="text-emerald-300 font-bold">${entryFormatted}</span></div>
+                    <div class="text-center"><span class="text-zinc-500">Gain</span><br><span class="text-emerald-400 font-bold">+${percentGain.toFixed(1)}%</span></div>
+                    <div><span class="text-zinc-500">Age</span><br><span class="text-zinc-300">${token.pairCreatedAt ? Math.floor((Date.now() - token.pairCreatedAt)/60000) : '?'}m</span></div>
+                </div>
+                
+                <!-- ALERT BUTTON + Social + Actions -->
+                <div class="flex items-center justify-between gap-2 mt-1 pt-1 border-t border-white/10">
+                    <div class="flex gap-1.5">
+                        <button class="alert-bell ${hasAlert ? 'active' : ''}" onclick="event.stopPropagation(); openSetAlertModal('${addr}', '${symbol}')" title="${hasAlert ? 'Alert set! Click to manage' : 'Set alert for this coin'}">
+                            <i class="fa-solid fa-bell ${hasAlert ? 'text-yellow-400' : 'text-zinc-500'} text-sm"></i>
+                        </button>
+                        <a href="https://twitter.com/search?q=${encodeURIComponent('$'+symbol)}" target="_blank" class="social-icon w-7 h-7"><i class="fab fa-twitter text-xs"></i></a>
+                        <a href="https://dexscreener.com/solana/${token.pairAddress}" target="_blank" class="social-icon w-7 h-7"><i class="fas fa-chart-line text-xs"></i></a>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button onclick="navigator.clipboard.writeText('${addr}')" class="text-[8px] bg-white/10 px-2 py-1 rounded hover:bg-white/20" title="Copy CA"><i class="far fa-copy"></i> CA</button>
+                        <a href="https://pump.fun/${addr}" target="_blank" class="bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-[8px] font-black rounded-lg px-3 py-1 flex items-center gap-1"><i class="fa-solid fa-bolt"></i> TRADE</a>
+                    </div>
+                </div>
+                <div class="text-[6px] font-mono text-zinc-600 text-center truncate">${addr.slice(0, 8)}...${addr.slice(-6)}</div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // Alert Modal for setting custom target
+    let pendingAlertCA = null;
+    let pendingAlertSymbol = null;
+    
+    function openSetAlertModal(ca, symbol) {
+        pendingAlertCA = ca;
+        pendingAlertSymbol = symbol;
+        let target = prompt(`🎯 Set alert for ${symbol}\nEnter target multiplier (e.g., 2, 3, 5, 10):`, "3");
+        if (target && !isNaN(parseFloat(target))) {
+            addCustomAlert(ca, symbol, parseFloat(target));
+        } else if (target) {
+            showToast("Invalid multiplier", true);
+        }
+    }
+    
+    function openAlertsModal() {
+        const modal = document.getElementById('alerts-modal');
+        const listDiv = document.getElementById('alerts-list');
+        if (userAlerts.length === 0) {
+            listDiv.innerHTML = `<div class="text-center text-zinc-500 py-6 text-xs">No alerts set. Click the bell icon on any coin!</div>`;
+        } else {
+            listDiv.innerHTML = userAlerts.map((alert, idx) => {
+                let currentToken = allTokens.find(t => t.baseToken.address === alert.ca);
+                let currentMult = currentToken ? currentToken.multiplier.toFixed(2) : '?';
+                let status = alert.triggered ? '✅ Triggered' : `Current: ${currentMult}x`;
+                return `
+                    <div class="flex justify-between items-center bg-white/5 rounded-lg p-2">
+                        <div>
+                            <div class="font-bold text-sm">${alert.symbol}</div>
+                            <div class="text-[9px] text-zinc-400">Target: ${alert.targetMultiplier}x | ${status}</div>
+                            <div class="text-[7px] font-mono text-zinc-500">${alert.ca.slice(0,8)}...</div>
+                        </div>
+                        <button onclick="removeAlert(${idx})" class="text-red-400 text-[10px] bg-white/5 px-2 py-1 rounded">Remove</button>
+                    </div>
+                `;
+            }).join('');
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+    
+    function closeAlertsModal() {
+        document.getElementById('alerts-modal').classList.add('hidden');
+    }
+    
+    // Search functionality
+    document.getElementById('ca-search')?.addEventListener('input', (e) => {
+        let query = e.target.value.toLowerCase();
+        if (query.length > 2) {
+            let filtered = allTokens.filter(t => 
+                t.baseToken.address.toLowerCase().includes(query) || 
+                t.baseToken.symbol.toLowerCase().includes(query)
+            );
+            renderCards(filtered.slice(0, 20));
+        } else if (query.length === 0) {
+            applyFiltersAndRender();
+        }
+    });
+    
+    // Filter event listeners
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.getAttribute('data-filter');
+            applyFiltersAndRender();
+        });
+    });
+    document.getElementById('sort-select')?.addEventListener('change', () => applyFiltersAndRender());
+    
+    // Auto refresh every 20 seconds
+    setInterval(() => fetchData(), 20000);
+    
+    window.onload = () => {
+        fetchData();
+        updateAlertBadge();
+    };
+    
+    window.fetchData = fetchData;
+    window.removeAlert = removeAlert;
+    window.openAlertsModal = openAlertsModal;
+    window.closeAlertsModal = closeAlertsModal;
+    window.openSetAlertModal = openSetAlertModal;
+    window.addCustomAlert = addCustomAlert;
+</script>
+</body>
+</html>
